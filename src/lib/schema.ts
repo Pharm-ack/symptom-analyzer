@@ -1,10 +1,21 @@
 import { z } from "zod";
 
 export const symptomCheckerSchema = z.object({
-  symptoms: z.string().min(1, "Please describe your symptoms"),
-  age: z.string().refine((val) => !isNaN(Number(val)) && Number(val) > 0, {
-    message: "Please enter a valid age",
-  }),
+  symptoms: z
+    .string()
+    .trim()
+    .min(10, "Please describe your symptoms in a little more detail")
+    .max(2000, "Please keep your description under 2,000 characters"),
+  age: z
+    .string()
+    .trim()
+    .refine(
+      (val) => {
+        const age = Number(val);
+        return Number.isInteger(age) && age >= 0 && age <= 120;
+      },
+      { message: "Please enter a valid age between 0 and 120" }
+    ),
   gender: z.enum(["male", "female", "other"]),
 });
 

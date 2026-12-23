@@ -17,14 +17,11 @@ async function getQueries(userId: string) {
 
 export default async function ResultsPage() {
   const session = await auth();
-  if (!session) {
+  if (!session?.user?.id) {
     redirect("/");
   }
 
   const userId = session.user.id;
-  if (!userId) {
-    throw new Error("User ID is required");
-  }
   const queries = await getQueries(userId);
 
   return (

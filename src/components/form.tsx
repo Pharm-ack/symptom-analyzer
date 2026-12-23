@@ -27,7 +27,7 @@ import {
 
 import { useForm } from "@conform-to/react";
 import { parseWithZod } from "@conform-to/zod";
-import { useFormState } from "react-dom";
+import { useActionState } from "react";
 import { analyzeSymptoms } from "@/actions/upload-action";
 import { symptomCheckerSchema } from "@/lib/schema";
 import PendingButton from "./pending-btn";
@@ -40,7 +40,7 @@ type FormState = {
 
 export default function Form() {
   const { toast } = useToast();
-  const [formState, action] = useFormState<FormState, FormData>(
+  const [formState, action] = useActionState<FormState, FormData>(
     async (prevState, formData) => {
       const result = await analyzeSymptoms(prevState, formData);
 
@@ -151,7 +151,7 @@ export default function Form() {
           <CardFooter className="flex flex-col items-start">
             <h3 className="text-lg font-semibold mb-2">Analysis Result:</h3>
             <ScrollArea className="h-[200px] w-full rounded-md border p-4">
-              <p>{formState.analysis}</p>
+              <p className="whitespace-pre-wrap">{formState.analysis}</p>
             </ScrollArea>
           </CardFooter>
         )}

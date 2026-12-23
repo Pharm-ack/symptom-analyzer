@@ -18,18 +18,15 @@ async function getSymptomAnalysis(id: string, userId: string) {
 export default async function SymptomAnalysisResult({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
   const session = await auth();
-  if (!session) {
+  if (!session?.user?.id) {
     redirect("/");
   }
-  const userId = session.user.id;
-  if (!userId) {
-    throw new Error("User ID is required");
-  }
 
-  const query = await getSymptomAnalysis(params.id, userId);
+  const { id } = await params;
+  const query = await getSymptomAnalysis(id, session.user.id);
 
   return (
     <div className="container py-16 sm:py-20 mx-auto p-4">
@@ -60,11 +57,10 @@ export default async function SymptomAnalysisResult({
           <CardTitle>Analysis</CardTitle>
         </CardHeader>
         <CardContent>
-          <div
-            dangerouslySetInnerHTML={{
-              __html: query.result?.analysis || "No analysis available",
-            }}
-          />
+          {/* Render AI output as plain text, never as HTML. */}
+          <div className="whitespace-pre-wrap">
+            {query.result?.analysis || "No analysis available"}
+          </div>
         </CardContent>
       </Card>
 
